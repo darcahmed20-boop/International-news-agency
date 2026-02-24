@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وكالة الأنباء العالمية</title>
+<style>
+body{
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background:#0d1117;
+  color:#c9d1d9;
+  direction:rtl;
+  margin:0;
+  padding:0;
+}
+header{
+  background:#222;
+  color:white;
+  padding:15px;
+  text-align:center;
+  font-size:1.8em;
+  font-weight:bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+.container{
+  width:90%;
+  max-width:900px;
+  margin:auto;
+  padding:20px 0;
+}
+input,textarea,select,button{
+  width:100%;
+  padding:8px;
+  margin:5px 0;
+  border-radius:5px;
+  border:none;
+  box-sizing:border-box;
+}
+button{
+  background:#00ffcc;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+button:hover{
+  background:#00d1a0;
+}
+.post{
+  background:#161b22;
+  padding:15px;
+  margin:15px 0;
+  border-radius:10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+img{
+  max-width:100%;
+  border-radius:10px;
+}
+.comment{
+  background:#0f161f;
+  padding:10px;
+  margin-top:10px;
+  border-radius:5px;
+}
+.deleteBtn{
+  background:#ff4c4c;
+  float:left;
+  margin-top:-35px;
+}
+#terminal{
+  background:#000;
+  color:#0f0;
+  font-family: monospace;
+  padding:10px;
+  height:150px;
+  overflow-y:auto;
+  border-radius:5px;
+  margin-bottom:20px;
+}
+
+/* نافذة الترحيب */
+#welcomeScreen{
+  position:fixed;
+  top:0; left:0; right:0; bottom:0;
+  background: linear-gradient(135deg, #0d1117, #1c1f26);
+  color:#c9d1d9;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  z-index:9999;
+  overflow-y:auto;
+}
+#welcomeBox{
+  background:#161b22;
+  padding:30px 25px;
+  border-radius:15px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.7);
+  max-width:800px;
+  text-align:right;
+}
+#welcomeText{
+  line-height:1.8;
+  white-space:pre-wrap;
+  font-size:1.1em;
+  max-height:400px;
+  overflow-y:auto;
+  margin-bottom:20px;
+}
+#enterBtn{
+  padding:12px 25px;
+  cursor:pointer;
+  background:#00ffcc;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  font-size:1em;
+  transition:0.3s;
+}
+#enterBtn:hover{
+  background:#00d1a0;
+}
+</style>
+</head>
+<body>
+
+<header>
+وكالة الأنباء العالمية
+</header>
+
+<!-- نافذة الترحيب -->
+<div id="welcomeScreen">
+  <div id="welcomeBox">
+    <div id="welcomeText"></div>
+    <button id="enterBtn" style="display:none;" onclick="closeWelcome()">ادخل للموقع</button>
+  </div>
+</div>
+
+<div class="container" id="mainContent" style="display:none;">
+
+<div id="terminal"></div>
+
+<div id="loginBox">
+<h3>تسجيل دخول الأدمن</h3>
+<input type="text" id="username" placeholder="اسم المستخدم">
+<input type="password" id="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="adminPanel" style="display:none;">
+<h3>إضافة مقال أو تعليم</h3>
+<input type="text" id="title" placeholder="عنوان المقال">
+<textarea id="content" rows="4" placeholder="اكتب المقال هنا..."></textarea>
+<select id="category">
+<option>مقال</option>
+<option>تعليم</option>
+</select>
+<input type="file" id="imageFile">
+<button onclick="addPost()">نشر</button>
+<button onclick="logout()">تسجيل خروج</button>
+</div>
+
+<h2>المقالات</h2>
+<div id="postsContainer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script>
+// ---------- نافذة الترحيب ----------
+const welcomeTextEl = document.getElementById("welcomeText");
+const welcomeScreen = document.getElementById("welcomeScreen");
+const mainContent = document.getElementById("mainContent");
+const enterBtn = document.getElementById("enterBtn");
+
+const welcomeText = `الصحفي هو الإنسان الذي يخرج كل يوم إلى الشوارع، الأسواق، والمستشفيات، ليحكي قصص الناس ويكشف عن الحقائق المخفية. هو العين التي ترى ما لا يراه الكثيرون، والأذن التي تسمع ما لا يسمعه أحد، والقلم الذي يكتب التاريخ بحروفه الصادقة. يتحمل المخاطر أحيانًا من أجل كلمة واحدة، خبر واحد، أو صورة واحدة قد تغيّر نظرة الناس للعالم.
+الصحفي لا يختبئ وراء الأبواب المغلقة، ولا يرضى بالنصف حقائق. هو يبحث عن الحقيقة كاملة، مهما كانت مؤلمة، ويقدّمها للناس بلا تزييف. يتعامل مع الأخبار بعقل متزن، لكنه لا يخشى أن يشعر، أن يتأثر، لأن وراء كل خبر إنسان، وقصة، وحياة.
+الصحفي هو صوت من لا صوت لهم، هو مرآة المجتمع، ومرشد للضمير. في قلبه شغف لا ينتهي بالكلمة، وبالعالم، وبالحقيقة. يعرف أن الكلمة يمكن أن تغيّر مصائر، وأن الصورة قد تصنع فرقًا بين الظلم والعدالة. هو لا يبحث عن الشهرة، بل عن الحقيقة، حتى لو كلفه ذلك كل شيء.
+في النهاية، الصحفي هو البطل الصامت الذي يقاتل بالكلمة والبحث، ليترك للعالم سجلًا صادقًا، ووعودًا بأن الحقيقة لا تموت، وأن العدالة تبدأ بالوعي بما يحدث حولنا.`;
+
+let i=0;
+function typeWriter(){
+  if(i<welcomeText.length){
+    welcomeTextEl.textContent += welcomeText.charAt(i);
+    i++;
+    setTimeout(typeWriter,10);
+  } else {
+    enterBtn.style.display="block";
+  }
+}
+typeWriter();
+
+function closeWelcome(){
+  welcomeScreen.style.display="none";
+  mainContent.style.display="block";
+}
+
+// ---------- بيانات الأدمن ----------
+let admins = JSON.parse(localStorage.getItem("admins")) || [
+  {username:"Hany", password:CryptoJS.MD5("1234").toString()}
+];
+
+// ---------- بيانات المقالات ----------
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+// ---------- Terminal ----------
+const terminal = document.getElementById("terminal");
+function logTerminal(msg){
+  let p = document.createElement("p");
+  p.textContent = msg;
+  terminal.appendChild(p);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+// ---------- تسجيل الدخول ----------
+let isAdmin = false;
+function login(){
+  const u = document.getElementById("username").value;
+  const p = document.getElementById("password").value;
+  const hash = CryptoJS.MD5(p).toString();
+  const user = admins.find(a=>a.username===u && a.password===hash);
+  if(user){
+    isAdmin = true;
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("adminPanel").style.display="block";
+    logTerminal(`🔑 ${u} دخل لوحة الأدمن`);
+    renderPosts();
+  }else{
+    document.getElementById("loginMsg").innerText="❌ بيانات الدخول غلط";
+  }
+}
+
+// ---------- تسجيل خروج ----------
+function logout(){
+  isAdmin = false;
+  document.getElementById("adminPanel").style.display="none";
+  document.getElementById("loginBox").style.display="block";
+  logTerminal("🔒 تم تسجيل خروج الأدمن");
+  renderPosts();
+}
+
+// ---------- إضافة مقال ----------
+function addPost(){
+  const title=document.getElementById("title").value.trim();
+  const content=document.getElementById("content").value.trim();
+  const category=document.getElementById("category").value;
+  const file = document.getElementById("imageFile").files[0];
+
+  if(!title && !content) return alert("اكتب شيئًا على الأقل");
+
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(e){
+      const imageData = e.target.result;
+      savePost(title,content,category,imageData);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    savePost(title,content,category,"");
+  }
+}
+
+function savePost(title,content,category,image){
+  const post={
+    id:Date.now(),
+    title,
+    content,
+    category,
+    image,
+    date:new Date().toLocaleString(),
+    comments:[]
+  };
+  posts.unshift(post);
+  localStorage.setItem("posts",JSON.stringify(posts));
+  renderPosts();
+  document.getElementById("title").value="";
+  document.getElementById("content").value="";
+  document.getElementById("imageFile").value="";
+  logTerminal(`📝 مقال جديد: ${title}`);
+}
+
+// ---------- حذف مقال ----------
+function deletePost(id){
+  if(!isAdmin) return;
+  if(!confirm("هل تريد حذف المقال وكل تعليقاته؟")) return;
+  const post = posts.find(p=>p.id===id);
+  posts = posts.filter(p=>p.id!==id);
+  localStorage.setItem("posts",JSON.stringify(posts));
+  renderPosts();
+  logTerminal(`🗑️ تم حذف المقال: ${post.title}`);
+}
+
+// ---------- إضافة تعليق ----------
+function addComment(index){
+  const input=document.getElementById(`commentInput${index}`);
+  const text=input.value.trim();
+  if(!text) return alert("اكتب شيئًا للتعليق");
+  posts[index].comments.push(text);
+  localStorage.setItem("posts",JSON.stringify(posts));
+  renderPosts();
+  logTerminal(`💬 تعليق جديد على: ${posts[index].title}`);
+}
+
+// ---------- عرض المقالات ----------
+function renderPosts(){
+  const container=document.getElementById("postsContainer");
+  container.innerHTML="";
+  posts.forEach((post,index)=>{
+    const div=document.createElement("div");
+    div.classList.add("post");
+    div.innerHTML=`
+      <h3>${post.title}</h3>
+      <b>${post.category} | ${post.date}</b>
+      <p>${post.content}</p>
+      ${post.image?`<img src="${post.image}">`:''}
+      ${isAdmin?`<button class="deleteBtn" onclick="deletePost(${post.id})">حذف المقال</button>`:''}
+      <h4>تعليقات:</h4>
+      <div id="comments${index}">
+        ${post.comments.map(c=>`<div class="comment">${c}</div>`).join('')}
+      </div>
+      <input id="commentInput${index}" placeholder="اكتب تعليقك">
+      <button onclick="addComment(${index})">إرسال تعليق</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+renderPosts();
+</script>
+
+</body>
+</html>
